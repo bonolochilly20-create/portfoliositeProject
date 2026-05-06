@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonolo Motswetla Mahlobogwane — Full Stack Developer</title>
+
+  <!--
+    FONT CHOICE:
+    - "Syne" (display): geometric, futuristic — gives a modern tech-forward personality
+    - "Karla" (body): humanist sans-serif — warm, highly readable at small sizes
+    Both chosen to avoid the clichéd Inter/Roboto defaults.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Karla:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES — change colors/spacing/fonts here
+       ============================================================ */
+    :root {
+      /* COLOR PALETTE — South African earth tones: warm, grounded, modern */
+      --color-bg:        #F5F0E8;   /* warm cream — primary background */
+      --color-surface:   #EDE6DA;   /* slightly darker cream — card surfaces */
+      --color-border:    #D9CFBF;   /* muted sand — dividers */
+      --color-ink:       #1C1916;   /* near-black — primary text */
+      --color-ink-muted: #6B5F51;   /* warm brown — secondary/muted text */
+      --color-accent:    #C95F2A;   /* terracotta — primary accent */
+      --color-accent-2:  #2A5240;   /* deep forest green — secondary accent */
+      --color-white:     #FDFAF5;   /* off-white — used for contrast panels */
+
+      /* TYPOGRAPHY */
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'Karla', sans-serif;
+
+      /* SPACING SCALE */
+      --space-xs:  0.5rem;
+      --space-sm:  1rem;
+      --space-md:  2rem;
+      --space-lg:  4rem;
+      --space-xl:  7rem;
+
+      /* LAYOUT */
+      --max-width: 1100px;
+      --nav-height: 64px;
+
+      /* TRANSITIONS */
+      --transition-fast:   0.2s ease;
+      --transition-medium: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-bg);
+      color: var(--color-ink);
+      font-size: 1rem;
+      line-height: 1.65;
+      overflow-x: hidden;
+      /* Subtle grain texture — adds depth without images */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+    }
+
+    img { display: block; max-width: 100%; }
+    a  { color: inherit; text-decoration: none; }
+
+    /* ============================================================
+       PAGE-LOAD ANIMATIONS
+       Staggered fade-in: elements animate in with a short delay cascade.
+       Each section uses .reveal which fades + rises on load.
+       ============================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideRight {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    .reveal {
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    /* Delay cascade for staggered hero entrance */
+    .reveal-1 { animation-delay: 0.1s; }
+    .reveal-2 { animation-delay: 0.25s; }
+    .reveal-3 { animation-delay: 0.4s; }
+    .reveal-4 { animation-delay: 0.55s; }
+    .reveal-5 { animation-delay: 0.7s; }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-height);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-md);
+      /* Frosted glass effect on scroll */
+      background: rgba(245, 240, 232, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      transition: color var(--transition-fast);
+    }
+    .nav-logo span { color: var(--color-accent); }
+    .nav-logo:hover { color: var(--color-accent); }
+
+    .nav-links {
+      display: flex;
+      gap: var(--space-md);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      position: relative;
+      padding-bottom: 3px;
+      transition: color var(--transition-fast);
+    }
+    /* Animated underline on nav hover */
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 1.5px;
+      background: var(--color-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-medium);
+    }
+    .nav-links a:hover { color: var(--color-ink); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ============================================================
+       LAYOUT CONTAINER
+       ============================================================ */
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 var(--space-md);
+    }
+
+    /* ============================================================
+       HERO SECTION
+       ============================================================ */
+    #hero {
+      min-height: 100vh;
+      padding-top: var(--nav-height);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Large decorative "BM" lettermark in background */
+    #hero::before {
+      content: 'BM';
+      position: absolute;
+      right: -0.05em;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(18rem, 30vw, 28rem);
+      color: var(--color-border);
+      opacity: 0.35;
+      pointer-events: none;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .hero-inner {
+      padding: var(--space-xl) 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Location pill */
+    .hero-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--color-ink-muted);
+      letter-spacing: 0.03em;
+      margin-bottom: var(--space-md);
+    }
+    .hero-location::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: var(--color-accent-2);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Large editorial name — the hero's focal point */
+    .hero-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.2rem, 8vw, 7.5rem);
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+      margin-bottom: var(--space-sm);
+    }
+    .hero-name .accent-word { color: var(--color-accent); }
+
+    /* Role / title line */
+    .hero-role {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2.5vw, 1.45rem);
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      letter-spacing: 0.01em;
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    /* Decorative line between role text */
+    .hero-role::before {
+      content: '';
+      display: inline-block;
+      width: 40px; height: 2px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+      animation: slideRight 0.6s 0.9s ease forwards;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    .hero-summary {
+      max-width: 540px;
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--color-ink-muted);
+      line-height: 1.75;
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Primary CTA button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+    .btn-primary {
+      background: var(--color-accent);
+      color: var(--color-white);
+      border: 2px solid var(--color-accent);
+    }
+    .btn-primary:hover {
+      background: #B8521F;
+      border-color: #B8521F;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201, 95, 42, 0.3);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-ink);
+      border: 2px solid var(--color-border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--color-ink);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(28, 25, 22, 0.08);
+    }
+
+    /* Scroll indicator */
+    .hero-scroll {
+      position: absolute;
+      bottom: var(--space-md);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      opacity: 0;
+      animation: fadeIn 0.6s 1.2s ease forwards;
+    }
+    .hero-scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--color-accent), transparent);
+      animation: scrollPulse 2s 1.5s infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50%       { opacity: 1;   transform: scaleY(1.15); }
+    }
+
+    /* ============================================================
+       SECTION SHARED STYLES
+       ============================================================ */
+    section {
+      padding: var(--space-xl) 0;
+    }
+    section:nth-child(even) { /* Subtle alternating bg */
+      background: rgba(255,255,255,0.3);
+    }
+
+    .section-label {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+      line-height: 1.1;
+      margin-bottom: var(--space-md);
+    }
+    /* Decorative underline accent under section title */
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 48px; height: 3px;
+      background: var(--color-accent);
+      margin-top: 14px;
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       SKILLS SECTION
+       ============================================================ */
+    .skills-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .skill-category {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .skill-category-label {
+      min-width: 110px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      padding-top: 10px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Individual skill badge with hover lift */
+    .skill-tag {
+      display: inline-block;
+      padding: 8px 18px;
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--color-ink);
+      transition:
+        background   var(--transition-fast),
+        border-color var(--transition-fast),
+        transform    var(--transition-fast),
+        box-shadow   var(--transition-fast);
+    }
+    .skill-tag:hover {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-white);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(201, 95, 42, 0.2);
+    }
+    /* Alternate hover color for second category */
+    .skill-tag.alt:hover {
+      background: var(--color-accent-2);
+      border-color: var(--color-accent-2);
+      box-shadow: 0 6px 18px rgba(42, 82, 64, 0.2);
+    }
+
+    /* ============================================================
+       PROJECTS SECTION
+       ============================================================ */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Project card */
+    .project-card {
+      background: var(--color-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: var(--space-md);
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform    var(--transition-medium),
+        box-shadow   var(--transition-medium),
+        border-color var(--transition-medium);
+    }
+    /* Top accent bar that reveals on hover */
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-medium);
+    }
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(28, 25, 22, 0.1);
+      border-color: transparent;
+    }
+    .project-card:hover::before { transform: scaleX(1); }
+
+    .project-number {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--color-border);
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+      transition: color var(--transition-fast);
+    }
+    .project-card:hover .project-number { color: rgba(201, 95, 42, 0.15); }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: var(--space-xs);
+    }
+
+    .project-desc {
+      font-size: 0.93rem;
+      color: var(--color-ink-muted);
+      line-height: 1.6;
+    }
+
+    .project-tag {
+      display: inline-block;
+      margin-top: var(--space-sm);
+      padding: 4px 12px;
+      background: rgba(201, 95, 42, 0.08);
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--color-accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       EXPERIENCE SECTION
+       ============================================================ */
+    .experience-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Timeline item */
+    .exp-item {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--color-border);
+      position: relative;
+      transition: background var(--transition-fast);
+    }
+    .exp-item:last-child { border-bottom: none; }
+    .exp-item:hover { background: rgba(201, 95, 42, 0.025); }
+
+    .exp-date {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      padding-top: 4px;
+    }
+
+    .exp-role {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: 4px;
+    }
+    .exp-company {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-accent);
+      margin-bottom: 8px;
+    }
+    .exp-desc {
+      font-size: 0.92rem;
+      color: var(--color-ink-muted);
+      line-height: 1.65;
+    }
+
+    /* ============================================================
+       EDUCATION SECTION
+       ============================================================ */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .edu-card {
+      background: var(--color-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition:
+        transform    var(--transition-medium),
+        box-shadow   var(--transition-medium),
+        border-color var(--transition-medium);
+    }
+    .edu-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(28, 25, 22, 0.08);
+      border-color: var(--color-accent-2);
+    }
+
+    .edu-icon {
+      width: 40px; height: 40px;
+      background: rgba(42, 82, 64, 0.1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .edu-icon svg { width: 20px; height: 20px; stroke: var(--color-accent-2); fill: none; }
+
+    .edu-degree {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.3;
+    }
+    .edu-inst {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--color-accent-2);
+    }
+    .edu-year {
+      font-size: 0.8rem;
+      color: var(--color-ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================================================
+       CONTACT / FOOTER SECTION
+       ============================================================ */
+    #contact {
+      background: var(--color-ink);
+      color: var(--color-white);
+      padding: var(--space-xl) 0 var(--space-lg);
+    }
+
+    #contact .section-label { color: var(--color-accent); }
+    #contact .section-title { color: var(--color-white); }
+    #contact .section-title::after { background: var(--color-accent); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .contact-intro {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: rgba(253, 250, 245, 0.65);
+      line-height: 1.75;
+      max-width: 460px;
+      margin-bottom: var(--space-md);
+    }
+
+    .contact-detail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.95rem;
+      color: rgba(253, 250, 245, 0.75);
+      transition: color var(--transition-fast);
+    }
+    .contact-item:hover { color: var(--color-white); }
+    .contact-item svg {
+      width: 18px; height: 18px;
+      stroke: var(--color-accent);
+      fill: none; flex-shrink: 0;
+    }
+
+    /* CTA panel */
+    .contact-cta-panel {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: var(--space-md);
+      text-align: center;
+      min-width: 220px;
+    }
+    .contact-cta-panel p {
+      font-size: 0.88rem;
+      color: rgba(253,250,245,0.5);
+      margin-bottom: var(--space-sm);
+      line-height: 1.5;
+    }
+    .btn-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: var(--color-accent);
+      color: var(--color-white);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition:
+        background   var(--transition-fast),
+        transform    var(--transition-fast),
+        box-shadow   var(--transition-fast);
+    }
+    .btn-contact:hover {
+      background: #B8521F;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201, 95, 42, 0.4);
+    }
+
+    /* Footer bar */
+    .footer-bar {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: rgba(253, 250, 245, 0.35);
+    }
+    .footer-bar strong {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: rgba(253, 250, 245, 0.55);
+    }
+
+    /* ============================================================
+       TWO-COLUMN INTRO LAYOUT
+       ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .about-text p {
+      font-size: 1rem;
+      color: var(--color-ink-muted);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+    .about-text p:last-child { margin-bottom: 0; }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+
+    .stat-box {
+      background: var(--color-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      padding: var(--space-md);
+      text-align: center;
+      transition:
+        transform    var(--transition-medium),
+        border-color var(--transition-medium);
+    }
+    .stat-box:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-accent);
+    }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--color-accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 768px) {
+      :root {
+        --space-xl: 4rem;
+        --space-lg: 2.5rem;
+      }
+
+      .nav-links { display: none; } /* Simplified nav on mobile */
+
+      .about-grid { grid-template-columns: 1fr; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+
+      .exp-item { grid-template-columns: 1fr; gap: 4px; }
+      .exp-date { padding-top: 0; }
+
+      .contact-grid { grid-template-columns: 1fr; }
+      .footer-bar { flex-direction: column; gap: 8px; text-align: center; }
+
+      .hero-name { letter-spacing: -0.02em; }
+      #hero::before { font-size: 40vw; opacity: 0.2; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+      .skill-category { flex-direction: column; gap: 8px; }
+      .skill-category-label { min-width: unset; padding-top: 0; }
+    }
+      /* ============================================================
+     G. SHARED UTILITIES
+     ============================================================ */
+
+  /* Intro paragraph beneath section titles — provides recruiter context */
+  .section-intro {
+    max-width: 580px;
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--color-ink-muted);
+    line-height: 1.75;
+    margin-top: calc(-1 * var(--space-sm));
+    margin-bottom: var(--space-lg);
+  }
+
+
+  /* ============================================================
+     A. HERO BANNER IMAGE
+     ============================================================ */
+
+  /* Banner wrapper — full-width, fixed height, sits behind content */
+  .hero-banner {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  /* The actual photo — fills the container, object-fit keeps it cropped nicely */
+  .hero-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    /* Subtle desaturation — keeps cream palette consistent over any photo */
+    filter: saturate(0.55) brightness(0.92);
+    transform: scale(1.04); /* slight over-zoom prevents white edge on load */
+    transition: transform 8s ease;
+  }
+
+  /* Animate the zoom out slowly on page load for a cinematic effect */
+  .hero-banner-img:not(.no-anim) {
+    animation: heroBannerZoom 8s ease forwards;
+  }
+  @keyframes heroBannerZoom {
+    from { transform: scale(1.06); }
+    to   { transform: scale(1.00); }
+  }
+
+  /*
+    Gradient overlay — keeps text readable over any background image.
+    Fades from cream at the bottom (where text lives) to semi-transparent at top.
+  */
+  .hero-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(245, 240, 232, 0.25) 0%,
+      rgba(245, 240, 232, 0.70) 50%,
+      rgba(245, 240, 232, 0.96) 80%,
+      var(--color-bg)           100%
+    );
+  }
+
+  /*
+    When the hero has a banner image, the existing ::before lettermark
+    should be hidden so it doesn't compete with the photo.
+    Add class "has-banner-image" to <section id="hero"> to activate.
+  */
+  #hero.has-banner-image::before {
+    display: none;
+  }
+
+  /* Ensure hero inner content stays above the overlay */
+  #hero .container {
+    position: relative;
+    z-index: 1;
+  }
+  #hero .hero-scroll {
+    position: absolute;
+    z-index: 1;
+  }
+
+
+  /* ============================================================
+     B. ABOUT SECTION ENHANCEMENTS
+     ============================================================ */
+
+  /* Override the existing two-column grid to support the new three-zone layout */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  /* Left column stacks photo + text + CTA vertically */
+  .about-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  /* Profile photo with decorative offset frame */
+  .about-photo-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+  }
+
+  .about-photo {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 12px;
+    position: relative;
+    z-index: 1;
+    border: 3px solid var(--color-white);
+    box-shadow: 0 8px 28px rgba(28, 25, 22, 0.12);
+  }
+
+  /* Decorative accent frame — offset behind the photo */
+  .about-photo-frame {
+    position: absolute;
+    bottom: -10px;
+    right: -10px;
+    width: 200px;
+    height: 200px;
+    border: 2px solid var(--color-accent);
+    border-radius: 12px;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  /* Download CV button — ghost style matching existing .btn-ghost */
+  .btn-download-cv {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-ink);
+    border: 2px solid var(--color-border);
+    border-radius: 6px;
+    align-self: flex-start;
+    transition:
+      border-color var(--transition-fast),
+      transform    var(--transition-fast),
+      box-shadow   var(--transition-fast);
+  }
+  .btn-download-cv:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(201, 95, 42, 0.12);
+  }
+  .btn-download-cv svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  /* Right column stacks stats + values vertically */
+  .about-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  /* "What I bring to a team" block */
+  .about-values {
+    background: var(--color-white);
+    border: 1.5px solid var(--color-border);
+    border-radius: 12px;
+    padding: var(--space-md);
+  }
+
+  .about-values-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    margin-bottom: var(--space-sm);
+  }
+
+  .about-values-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .about-values-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: var(--color-ink-muted);
+    line-height: 1.55;
+  }
+
+  /* Tick icon container */
+  .values-icon {
+    width: 20px;
+    height: 20px;
+    background: rgba(42, 82, 64, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .values-icon svg {
+    width: 11px;
+    height: 11px;
+    stroke: var(--color-accent-2);
+    fill: none;
+  }
+
+  .about-values-list strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+
+  /* ============================================================
+     C. SKILLS SECTION ENHANCEMENTS
+     ============================================================ */
+
+  /* Category label + proficiency level sit side by side */
+  .skill-category-meta {
+    min-width: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 10px;
+  }
+
+  /* Proficiency badge — coloured by level */
+  .skill-proficiency {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    width: fit-content;
+  }
+  .skill-proficiency--high {
+    background: rgba(42, 82, 64, 0.12);
+    color: var(--color-accent-2);
+  }
+  .skill-proficiency--mid {
+    background: rgba(201, 95, 42, 0.1);
+    color: var(--color-accent);
+  }
+
+  /* Override: skill-category now uses skill-category-meta instead of span.skill-category-label directly */
+  .skill-category {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+
+  /* "Currently Learning" section at the bottom of skills */
+  .skills-learning {
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px dashed var(--color-border);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+
+  .skills-learning-label {
+    min-width: 110px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+    padding-top: 10px;
+    flex-shrink: 0;
+  }
+  .skills-learning-label svg {
+    stroke: var(--color-accent);
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  /* "Learning" variant of skill-tag — dashed border, muted colour */
+  .skill-tag.learning {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    opacity: 0.8;
+  }
+  .skill-tag.learning:hover {
+    background: var(--color-accent);
+    color: var(--color-white);
+    opacity: 1;
+    border-style: solid;
+  }
+
+
+  /* ============================================================
+     D. PROJECTS SECTION ENHANCEMENTS
+     ============================================================ */
+
+  /* Top row of each card: number + type badge */
+  .project-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-xs);
+  }
+
+  /* Compact type label in top-right of card */
+  .project-type-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    background: rgba(42, 82, 64, 0.1);
+    color: var(--color-accent-2);
+    border-radius: 4px;
+  }
+
+  /* Bullet list of key highlights */
+  .project-highlights {
+    list-style: none;
+    margin: var(--space-sm) 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .project-highlights li {
+    font-size: 0.88rem;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+    padding-left: 18px;
+    position: relative;
+  }
+  /* Terracotta bullet dot */
+  .project-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    background: var(--color-accent);
+    border-radius: 50%;
+    opacity: 0.7;
+  }
+
+  /* Tech stack pills row */
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: var(--space-sm) 0;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .stack-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    color: var(--color-ink-muted);
+  }
+
+  /* Live + GitHub links row */
+  .project-links {
+    display: flex;
+    gap: 10px;
+    margin-top: var(--space-sm);
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--color-border);
+    color: var(--color-ink-muted);
+    transition:
+      color         var(--transition-fast),
+      border-color  var(--transition-fast),
+      transform     var(--transition-fast);
+  }
+  .project-link svg {
+    stroke: currentColor;
+    fill: none;
+    flex-shrink: 0;
+    transition: stroke var(--transition-fast);
+  }
+  .project-link--live:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .project-link--github:hover {
+    color: var(--color-accent-2);
+    border-color: var(--color-accent-2);
+    transform: translateY(-2px);
+  }
+
+  /* Placeholder card — muted, dashed border */
+  .project-card--placeholder {
+    opacity: 0.65;
+    border-style: dashed;
+  }
+  .project-card--placeholder .project-number {
+    color: rgba(28, 25, 22, 0.15);
+  }
+
+
+  /* ============================================================
+     E. EXPERIENCE SECTION ENHANCEMENTS
+     ============================================================ */
+
+  /* Employment type tag beside the date */
+  .exp-type-tag {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    background: rgba(201, 95, 42, 0.1);
+    color: var(--color-accent);
+    border-radius: 4px;
+  }
+
+  /* Body area of each experience item */
+  .exp-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Responsibilities bullet list */
+  .exp-responsibilities {
+    list-style: none;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .exp-responsibilities li {
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+    padding-left: 18px;
+    position: relative;
+  }
+  .exp-responsibilities li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* Achievement highlight callout */
+  .exp-achievement {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: rgba(201, 95, 42, 0.06);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+
+  .exp-achievement-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 4px;
+  }
+
+
+  /* ============================================================
+     F. CONTACT SECTION ENHANCEMENTS
+     ============================================================ */
+
+  /* Override contact-grid for the new three-zone layout */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .contact-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  /* Availability pill — glowing green dot + text */
+  .contact-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(253, 250, 245, 0.75);
+    background: rgba(42, 82, 64, 0.25);
+    border: 1px solid rgba(42, 82, 64, 0.4);
+    border-radius: 100px;
+    padding: 8px 18px;
+    width: fit-content;
+  }
+
+  /* Pulsing green availability dot */
+  .availability-dot {
+    width: 9px;
+    height: 9px;
+    background: #4CAF7D;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: availabilityPulse 2.5s ease infinite;
+  }
+  @keyframes availabilityPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 125, 0.5); }
+    50%       { box-shadow: 0 0 0 6px rgba(76, 175, 125, 0); }
+  }
+
+  /* Social/professional link row */
+  .contact-social {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: var(--space-xs);
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(253, 250, 245, 0.55);
+    padding: 9px 16px;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    transition:
+      color        var(--transition-fast),
+      border-color var(--transition-fast),
+      background   var(--transition-fast);
+  }
+  .social-link:hover {
+    color: var(--color-white);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .social-link svg {
+    stroke: currentColor;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  /* Icon at top of CTA panel */
+  .cta-panel-icon {
+    width: 52px;
+    height: 52px;
+    background: rgba(201, 95, 42, 0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-sm);
+  }
+  .cta-panel-icon svg {
+    stroke: var(--color-accent);
+    fill: none;
+  }
+
+  /* Secondary "Download CV" link in the CTA panel */
+  .btn-contact-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    margin-top: 10px;
+    background: transparent;
+    color: rgba(253, 250, 245, 0.6);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    width: 100%;
+    transition:
+      color        var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+  .btn-contact-secondary:hover {
+    color: var(--color-white);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+
+  /* ============================================================
+     H. RESPONSIVE OVERRIDES FOR ALL NEW ELEMENTS
+     ============================================================ */
+
+  @media (max-width: 768px) {
+
+    /* About */
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .about-right {
+      order: -1; /* Stats appear first on mobile */
+    }
+    .about-photo-wrap {
+      width: 150px;
+      height: 150px;
+    }
+    .about-photo {
+      width: 150px;
+      height: 150px;
+    }
+    .about-photo-frame {
+      width: 150px;
+      height: 150px;
+    }
+
+    /* Skills */
+    .skill-category {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skill-category-meta {
+      flex-direction: row;
+      align-items: center;
+      min-width: unset;
+      padding-top: 0;
+      gap: 10px;
+    }
+    .skills-learning {
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skills-learning-label {
+      min-width: unset;
+      padding-top: 0;
+    }
+
+    /* Projects */
+    .project-links {
+      flex-wrap: wrap;
+    }
+
+    /* Experience */
+    .exp-item {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .exp-date {
+      padding-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Contact */
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+    .contact-cta-panel {
+      width: 100%;
+    }
+    .contact-social {
+      flex-direction: row;
+    }
+
+    /* Hero banner */
+    .hero-banner-overlay {
+      background: linear-gradient(
+        to bottom,
+        rgba(245, 240, 232, 0.35) 0%,
+        rgba(245, 240, 232, 0.80) 40%,
+        rgba(245, 240, 232, 0.97) 75%,
+        var(--color-bg)           100%
+      );
+    }
+  }
+
+  @media (max-width: 480px) {
+    /* Stack project links vertically on very small screens */
+    .project-links {
+      flex-direction: column;
+    }
+    .project-link {
+      justify-content: center;
+    }
+
+    /* Full-width download button on mobile */
+    .btn-download-cv {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Social links full-width on mobile */
+    .social-link {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+  </style>
+</head>
+<body>
+
+ 
+
+  <!-- ============================================================
+       NAVIGATION
+       Sticky frosted-glass navbar with smooth underline links
+       ============================================================ -->
+  <nav>
+    <a href="#hero" class="nav-logo">B<span>.</span>Motswetla</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+       Large editorial name treatment with staggered load animations
+       ============================================================ -->
+
+<section id="hero">
+
+  <!-- Hero Banner Image — sits behind all hero content -->
+  <div class="hero-banner" aria-hidden="true">
+    <img
+      src="image.jpg"
+      alt="Bonolo Motswetla Mahlobogwane — Full Stack Developer"
+      class="hero-banner-img"
+    />
+    <div class="hero-banner-overlay"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero-inner">
+
+      <div class="hero-location reveal reveal-1">
+        Johannesburg, Gauteng · South Africa
+      </div>
+
+      <h1 class="hero-name reveal reveal-2">
+        Bonolo<br>
+        <span class="accent-word">Motswetla Mahlobogwane</span>
+      </h1>
+
+      <p class="hero-role reveal reveal-3">
+        Full Stack Web Developer
+      </p>
+
+      <p class="hero-summary reveal reveal-4">
+        Junior developer with a strong foundation in HTML, CSS, JavaScript, React and Node.js
+        Background in administrative systems and data management. Building responsive
+        web applications and managing digital workflows with an entrepreneur's eye for detail.
+      </p>
+
+      <div class="hero-actions reveal reveal-5">
+        <a href="#projects" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          View My Work
+        </a>
+        <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="hero-scroll" aria-hidden="true">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+  <!-- ============================================================
+       ABOUT
+       Two-column: intro text left, stat boxes right
+       ============================================================ -->
+
+<section id="about">
+  <div class="container">
+    <p class="section-label">Who I Am</p>
+    <h2 class="section-title">About Me</h2>
+
+    <div class="about-grid">
+
+      <!-- LEFT: Text bio + photo -->
+      <div class="about-left">
+
+        <!-- Profile photo block — replace "profile.jpg" with your image -->
+        <div class="about-photo-wrap">
+          <img src="image.jpg"
+            alt="Bonolo Motswetla Mahlobogwane"
+            class="about-photo"
+          />
+          <!-- Decorative accent frame -->
+          <div class="about-photo-frame" aria-hidden="true"></div>
+        </div>
+
+        <div class="about-text">
+          <p>
+            I'm a Junior Full Stack Web Developer based in Johannesburg with a hands-on
+            background in both technical development and operational management. My journey
+            into web development is backed by real world experience running my own business,
+            <strong>EasyZero Techworks</strong>, where I built and maintained the digital
+            infrastructure from day one.
+          </p>
+          <p>
+            I combine technical skills in front-end and back-end development with a
+            practical understanding of data workflows, client systems, and UI/UX principles 
+            making me a developer who thinks beyond the screen and understands how technology
+            serves real people.
+          </p>
+          <p>
+            Currently completing formal Full Stack training at the <strong>FNB App Academy</strong>
+            and certified in <strong>Oracle AI Foundations</strong>, I'm ready to bring fresh
+            ideas and a collaborative spirit to any team.
+          </p>
+        </div>
+
+        <!-- Download CV CTA -->
+        <a href="Bonolo_Motswetla_CV.pdf" download class="btn-download-cv" aria-label="Download Bonolo's CV as PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download CV
+        </a>
+      </div>
+
+      <!-- RIGHT: Stats + value proposition list -->
+      <div class="about-right">
+
+        <div class="about-stats">
+          <div class="stat-box">
+            <div class="stat-number">4+</div>
+            <div class="stat-label">Years of Professional Experience</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number">2</div>
+            <div class="stat-label">Full Projects Built &amp; Deployed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number">5+</div>
+            <div class="stat-label">Core Technical Skills</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Tech Certifications Earned</div>
+          </div>
+        </div>
+
+        <!-- Value proposition: what recruiters want to see -->
+        <div class="about-values">
+          <h3 class="about-values-title">What I Bring to a Team</h3>
+          <ul class="about-values-list">
+            <li>
+              <span class="values-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span><strong>Entrepreneurial mindset</strong> — I've owned a product end-to-end, from design to client delivery</span>
+            </li>
+            <li>
+              <span class="values-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span><strong>Data-aware development</strong> — experience managing databases, records, and reporting workflows</span>
+            </li>
+            <li>
+              <span class="values-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span><strong>User-centred thinking</strong> — I design with accessibility and real user journeys in mind</span>
+            </li>
+            <li>
+              <span class="values-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span><strong>Fast learner</strong> — completed Oracle AI certification and FNB App Academy simultaneously with active client work</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- ============================================================
+       SKILLS
+       Grouped by category, badge hover effects
+       ============================================================ -->
+
+<section id="skills">
+  <div class="container">
+    <p class="section-label">What I Know</p>
+    <h2 class="section-title">Technical Skills</h2>
+    <p class="section-intro">
+      Grounded in core web technologies and expanding into full-stack and AI tooling.
+      Each category reflects skills I've applied in real projects or certified learning.
+    </p>
+
+    
+  <div class="skills-grid">
+
+      <div class="skill-category">
+        <div class="skill-category-meta">
+          <span class="skill-category-label">Frontend</span>
+          <span class="skill-proficiency skill-proficiency--high">Proficient</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">HTML5</span>
+          <span class="skill-tag">CSS3</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">Responsive Design</span>
+          <span class="skill-tag">UI/UX Basics</span>
+          <span class="skill-tag">Forms &amp; Validation</span>
+        </div>
+      </div>
+
+      <div class="skill-category">
+        <div class="skill-category-meta">
+          <span class="skill-category-label">Backend</span>
+          <span class="skill-proficiency skill-proficiency--mid">Growing</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag alt">Python</span>
+        </div>
+      </div>
+
+      <div class="skill-category">
+        <div class="skill-category-meta">
+          <span class="skill-category-label">Tools</span>
+          <span class="skill-proficiency skill-proficiency--high">Proficient</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag alt">VS Code</span>
+          <span class="skill-tag alt">Git</span>
+          <span class="skill-tag alt">GitHub</span>
+        </div>
+      </div>
+
+      <div class="skill-category">
+        <div class="skill-category-meta">
+          <span class="skill-category-label">Professional</span>
+          <span class="skill-proficiency skill-proficiency--high">Proficient</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag alt">Data Management</span>
+          <span class="skill-tag alt">Digital Workflows</span>
+          <span class="skill-tag alt">Client Relations</span>
+          <span class="skill-tag alt">Database Reporting</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Currently Learning block -->
+    <div class="skills-learning">
+      <span class="skills-learning-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Currently Learning
+      </span>
+      <div class="skill-tags">
+        <span class="skill-tag learning">React</span>
+        <span class="skill-tag learning">Node.js</span>
+        <span class="skill-tag learning">SQL / Databases</span>
+        <span class="skill-tag learning">REST APIs</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+  <!-- ============================================================
+       PROJECTS
+       Cards with top-bar reveal on hover
+       ============================================================ -->
+
+<section id="projects">
+  <div class="container">
+    <p class="section-label">What I've Built</p>
+    <h2 class="section-title">Projects</h2>
+    <p class="section-intro">
+      Each project represents a real problem solved from conception through to deployment.
+    </p>
+
+    <div class="projects-grid">
+
+      <!-- Project 1 -->
+      <article class="project-card">
+        <div class="project-card-top">
+          <div class="project-number">01</div>
+          <!-- Project type badge -->
+          <span class="project-type-badge">E-Commerce</span>
+        </div>
+
+        <h3 class="project-title">EasyZero Techworks Website</h3>
+
+        <p class="project-desc">
+          Designed and built a fully responsive e-commerce website for my own Techworks business.
+          Handled the full cycle from UI design and front-end development through to client facing
+          interactions and ongoing maintenance.
+        </p>
+
+        <!-- Key achievements — what recruiters scan for -->
+        <ul class="project-highlights">
+          <li>End-to-end ownership: design, build, deploy, and maintain</li>
+          <li>Mobile-first responsive layout serving real customers</li>
+          <li>Integrated client communication and order workflow</li>
+        </ul>
+
+        <!-- Tech stack pills -->
+        <div class="project-stack">
+          <span class="stack-pill">HTML5</span>
+          <span class="stack-pill">CSS3</span>
+          <span class="stack-pill">JavaScript</span>
+        </div>
+
+        <!-- Project links — update hrefs when available -->
+        <div class="project-links">
+          <a href="#" class="project-link project-link--live" aria-label="View live site for EasyZero Techworks">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Live Site
+          </a>
+          <a href="#" class="project-link project-link--github" aria-label="View source code for EasyZeroPrintworks on GitHub">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </article>
+
+      <!-- Project 2 -->
+      <article class="project-card">
+        <div class="project-card-top">
+          <div class="project-number">02</div>
+          <span class="project-type-badge">Web Application</span>
+        </div>
+
+        <h3 class="project-title">Multi-Step Form Application</h3>
+
+        <p class="project-desc">
+          Developed an interactive multi-step web form featuring real time input validation,
+          smooth loading animations between steps, and a polished success-state feedback screen.
+          Focused on UX clarity and form accessibility.
+        </p>
+
+        <ul class="project-highlights">
+          <li>Real-time client-side validation with meaningful error messages</li>
+          <li>Animated step transitions for smooth UX flow</li>
+          <li>Accessible markup — keyboard navigable and screen reader friendly</li>
+        </ul>
+
+        <div class="project-stack">
+          <span class="stack-pill">JavaScript</span>
+          <span class="stack-pill">CSS Animations</span>
+          <span class="stack-pill">Accessible HTML</span>
+        </div>
+
+        <div class="project-links">
+          <a href="#" class="project-link project-link--live" aria-label="View live demo of Multi-Step Form">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Live Demo
+          </a>
+          <a href="#" class="project-link project-link--github" aria-label="View source code for Multi-Step Form on GitHub">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </article>
+
+      <!-- Project 3 — Placeholder: add your next project here -->
+      <article class="project-card project-card--placeholder">
+        <div class="project-card-top">
+          <div class="project-number">03</div>
+          <span class="project-type-badge">Coming Soon</span>
+        </div>
+        <h3 class="project-title">Student Portal</h3>
+        <p class="project-desc">
+          Currently in development as part of the FNB App Academy programme experience
+          Details and live link will be published on completion.
+        </p>
+        <div class="project-stack">
+          <span class="stack-pill">React</span>
+          <span class="stack-pill">Node.js</span>
+          <span class="stack-pill">TBD</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+  <!-- ============================================================
+       EXPERIENCE
+       Timeline grid layout — date left, detail right
+        ============================================================ -->
+
+<section id="experience">
+  <div class="container">
+    <p class="section-label">Where I've Worked</p>
+    <h2 class="section-title">Experience</h2>
+
+    <div class="experience-list">
+
+      <!-- Role 1 -->
+      <article class="exp-item">
+        <div class="exp-date">
+          2022 — 2025
+          <span class="exp-type-tag">Founder</span>
+        </div>
+        <div class="exp-body">
+          <div class="exp-role">Founder &amp; Developer</div>
+          <div class="exp-company">EasyZero Techworks</div>
+          <p class="exp-desc">
+            Founded and operate a printing services business. Manage all digital systems and workflows,
+            maintain client records, and handle the full web presence from website design to content
+            and client communication platforms.
+          </p>
+          <ul class="exp-responsibilities">
+            <li>Designed, built, and maintain the business website end-to-end</li>
+            <li>Manage client database, order records, and operational reporting</li>
+            <li>Handle all digital marketing and brand communication</li>
+            <li>Coordinate supplier relationships and fulfilment workflows</li>
+          </ul>
+          <div class="exp-achievement">
+            <span class="exp-achievement-label">Achievement</span>
+            Grew from zero to a operational client base while simultaneously completing formal development training demonstrating real entrepreneurial drive.
+          </div>
+        </div>
+      </article>
+
+      <!-- Role 2 -->
+      <article class="exp-item">
+        <div class="exp-date">
+          2023 — 2024
+          <span class="exp-type-tag">Contract</span>
+        </div>
+        <div class="exp-body">
+          <div class="exp-role">Administrative Assistant</div>
+          <div class="exp-company">GYB</div>
+          <p class="exp-desc">
+            Managed organisational databases, produced structured reports, and maintained accurate
+            digital records to support operational decision making across departments.
+          </p>
+          <ul class="exp-responsibilities">
+            <li>Maintained and updated organisational databases with high accuracy</li>
+            <li>Generated structured weekly and monthly reports for management</li>
+            <li>Ensured data integrity and consistency across digital records</li>
+          </ul>
+          <div class="exp-achievement">
+            <span class="exp-achievement-label">Achievement</span>
+            Streamlined reporting turnaround by standardising document templates, reducing manual preparation time across the admin team.
+          </div>
+        </div>
+      </article>
+
+      <!-- Role 3 -->
+      <article class="exp-item">
+        <div class="exp-date">
+          2023
+          <span class="exp-type-tag">Contract</span>
+        </div>
+        <div class="exp-body">
+          <div class="exp-role">Administrative Assistant</div>
+          <div class="exp-company">PYEI</div>
+          <p class="exp-desc">
+            Handled data capturing, record keeping, and document management for the organisation's
+            administrative operations, ensuring data integrity and process accuracy.
+          </p>
+          <ul class="exp-responsibilities">
+            <li>Captured and verified data entries across operational records</li>
+            <li>Managed document filing systems and archival workflows</li>
+            <li>Supported administrative operations with structured reporting</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+  <!-- ============================================================
+       EDUCATION
+       Cards with icon and hover border accent
+       ============================================================ -->
+
+  <section id="education">
+    <div class="container">
+      <p class="section-label">How I Learned</p>
+      <h2 class="section-title">Education &amp; Certifications</h2>
+
+      <div class="edu-grid">
+
+        <div class="edu-card">
+          <div class="edu-icon">
+            <!-- Code icon -->
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div class="edu-degree">Full Stack Web Development</div>
+          <div class="edu-inst">FNB App Academy</div>
+          <div class="edu-year">2025</div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-icon">
+            <!-- AI / cloud icon -->
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div class="edu-degree">Oracle AI Foundations</div>
+          <div class="edu-inst">Oracle Instituition</div>
+          <div class="edu-year">2025</div>
+        </div>
+
+         <div class="edu-card">
+          <div class="edu-icon">
+            <!-- AI / cloud icon -->
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div class="edu-degree">Internet Safety Training</div>
+          <div class="edu-inst">Department of Basic Education(DBE)</div>
+          <div class="edu-year">2023</div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-icon">
+            <!-- Certificate / award icon -->
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          <div class="edu-degree">National Senior Certificate</div>
+          <div class="edu-inst">South Africa</div>
+          <div class="edu-year">Matric</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <!-- ============================================================
+       CONTACT
+       Dark panel with contact details + CTA card
+         ============================================================ -->
+<section id="contact">
+  <div class="container">
+    <p class="section-label">Let's Connect</p>
+    <h2 class="section-title">Get In Touch</h2>
+
+    <div class="contact-grid">
+
+      <!-- LEFT: Intro + contact details -->
+      <div class="contact-left">
+
+        <!-- Availability indicator -->
+        <div class="contact-availability">
+          <span class="availability-dot" aria-hidden="true"></span>
+          Available for junior developer roles and freelance projects
+        </div>
+
+        <p class="contact-intro">
+          I'm open to junior developer roles, freelance projects, and collaborative
+          opportunities. Whether you have a project in mind or just want to say hello —
+          I'd love to hear from you.
+        </p>
+
+        <div class="contact-detail">
+          <a href="mailto:bonolochilly20@gmail.com" class="contact-item">
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            bonolochilly20@gmail.com
+          </a>
+          <a href="tel:+27614472233" class="contact-item">
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.54 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.35 6.35l1.67-1.67a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            +27 61 447 2233
+          </a>
+          <div class="contact-item">
+            <svg stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Johannesburg, Gauteng, South Africa
+          </div>
+        </div>
+
+        <!-- Professional links -->
+        <div class="contact-social">
+          <a href="https://www.linkedin.com/in/bonolo-motswetla-324627231" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn profile">
+            <!-- LinkedIn icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://github.com/bonolochilly20-create" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub profile">
+            <!-- GitHub icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT: CTA panel (expanded) -->
+      <div class="contact-cta-panel">
+        <div class="cta-panel-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </div>
+        <p>Ready to build something great together?</p>
+        <a href="mailto:bonolochilly20@gmail.com" class="btn-contact">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Send a Message
+        </a>
+        <a href="Bonolo_Motswetla_CV.pdf" download class="btn-contact-secondary">
+          Download CV
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-bar">
+      <span><strong>Bonolo Motswetla Mahlobogwane</strong> · Full Stack Developer</span>
+      <span>Johannesburg · South Africa · 2026</span>
+    </div>
+  </div>
+</section>=
+ <script src="index.js"></script>
+</body>
+</html>
