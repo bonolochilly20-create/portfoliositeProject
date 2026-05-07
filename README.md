@@ -7,7 +7,7 @@ Welcome to my Personal Portfolio Website project. This website was built to show
 
 ##  Live Demo
 
-Live Demo:(https://portfoliositeview.netlify.app/)
+Live Demo:https://portfoliositeview.netlify.app/
 
 ---
 
